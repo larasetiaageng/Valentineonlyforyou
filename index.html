@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Happy Valentine, Sumi</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  background:#040404;
+  color:#eee;
+  font-family:Georgia, serif;
+  line-height:1.9;
+  overflow-x:hidden;
+}
+
+/* BREATHING WORLD */
+body::before{
+  content:"";
+  position:fixed;
+  inset:-5%;
+  background:radial-gradient(circle at center, #0a0a0a, #000 70%);
+  animation:breath 20s ease-in-out infinite;
+  z-index:-3;
+}
+@keyframes breath{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.03)}
+}
+
+/* LIGHT LEAK */
+.light{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(120deg,
+    rgba(255,255,255,0.04),
+    rgba(255,255,255,0),
+    rgba(255,200,150,0.03)
+  );
+  animation:glare 25s linear infinite;
+  pointer-events:none;
+  z-index:1;
+}
+@keyframes glare{
+  from{transform:translateX(-30%)}
+  to{transform:translateX(30%)}
+}
+
+/* PARTICLES */
+canvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+}
+
+/* SECTIONS */
+section{
+  min-height:100vh;
+  padding:90px 24px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  position:relative;
+  z-index:2;
+}
+p{max-width:720px;font-size:18px}
+.fade{opacity:.55;font-size:15px}
+
+/* TEXT REVEAL */
+.reveal span{
+  display:block;
+  opacity:0;
+  transform:translateY(18px);
+  transition:opacity 1.6s ease, transform 1.6s ease;
+}
+.reveal span.show{
+  opacity:1;
+  transform:none;
+}
+
+/* BUTTON */
+.btn{
+  margin:16px;
+  padding:12px 30px;
+  border:1px solid rgba(255,255,255,.25);
+  background:none;
+  color:#c8aa78;
+  font-size:15px;
+  cursor:pointer;
+}
+.btn:hover{background:rgba(255,255,255,.05)}
+
+/* LOOP TEXT */
+.loop{
+  opacity:0;
+  animation:loopFade 8s ease-in-out infinite;
+}
+@keyframes loopFade{
+  0%,100%{opacity:0}
+  50%{opacity:.7}
+}
+
+/* START */
+.start{
+  position:fixed;
+  inset:0;
+  background:#000;
+  color:#c8aa78;
+  font-size:18px;
+  border:none;
+  z-index:10;
+}
+
+/* REPLAY */
+.replay{
+  margin-top:60px;
+  opacity:.7;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<button class="start">tap to begin</button>
+<div class="light"></div>
+<canvas id="particles"></canvas>
+
+<audio id="bgm" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+
+<!-- STORY BEGINS -->
+<section class="reveal">
+  <span>Before you read this,</span>
+  <span>take a breath.</span>
+  <span>You don’t need to rush.</span>
+  <span class="fade">이 글을 읽기 전에, 잠깐 숨을 고르고 와요.</span>
+</section>
+
+<section class="reveal">
+  <span>Before you,</span>
+  <span>my days were fine.</span>
+  <span>Not lonely.</span>
+  <span>Just quiet.</span>
+  <span class="fade">그저 조용했을 뿐이에요.</span>
+</section>
+
+<section class="reveal">
+  <span>Then you came.</span>
+  <span>You said you liked me.</span>
+  <span>Directly.</span>
+  <span>Without hiding.</span>
+  <span class="fade">숨기지 않고 말해준 너.</span>
+</section>
+
+<section class="reveal">
+  <span>I didn’t know how to respond.</span>
+  <span>Not because I didn’t feel it.</span>
+  <span>But because no one had ever said it like that to me.</span>
+  <span class="fade">그런 방식은 처음이었어요.</span>
+</section>
+
+<section class="reveal">
+  <span>I’m not rushing this.</span>
+  <span>I’m just being honest.</span>
+  <span></span>
+  <span>I’m falling for you.</span>
+  <span class="fade">너에게 점점 빠지고 있어요.</span>
+</section>
+
+<section class="reveal">
+  <span>If you’re still here,</span>
+  <span>thank you.</span>
+  <span class="fade">여기까지 와줘서 고마워요.</span>
+</section>
+
+<section class="reveal">
+  <span>Happy Valentine’s Day,</span>
+  <span>Sumi Lee.</span>
+  <span></span>
+  <span class="loop">The music will end.</span>
+  <span class="loop">But this moment doesn’t have to.</span>
+  <span class="fade loop">음악은 끝나겠지만, 이 순간은 남아도 돼요.</span>
+
+  <div class="replay" onclick="location.reload()">↺ Replay this moment</div>
+</section>
+
+<script>
+/* START */
+const start=document.querySelector(".start");
+const bgm=document.getElementById("bgm");
+start.onclick=()=>{
+  bgm.play();
+  start.style.display="none";
+};
+
+/* REVEAL */
+document.querySelectorAll(".reveal").forEach(block=>{
+  const spans=block.querySelectorAll("span");
+  const obs=new IntersectionObserver(e=>{
+    if(e[0].isIntersecting){
+      spans.forEach((s,i)=>{
+        setTimeout(()=>{
+          s.classList.add("show");
+          if(navigator.vibrate && s.innerText.includes("falling")){
+            navigator.vibrate(15);
+          }
+        },i*1000);
+      });
+      obs.disconnect();
+    }
+  },{threshold:0.3});
+  obs.observe(block);
+});
+
+/* PARTICLES */
+const c=document.getElementById("particles");
+const ctx=c.getContext("2d");
+let w,h,p=[];
+function resize(){w=c.width=innerWidth;h=c.height=innerHeight}
+resize();addEventListener("resize",resize);
+for(let i=0;i<140;i++){
+  p.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.4,s:Math.random()*.25+.05});
+}
+function draw(){
+  ctx.clearRect(0,0,w,h);
+  p.forEach(e=>{
+    ctx.beginPath();
+    ctx.arc(e.x,e.y,e.r,0,Math.PI*2);
+    ctx.fillStyle="rgba(255,255,255,.12)";
+    ctx.fill();
+    e.y+=e.s;
+    if(e.y>h)e.y=0;
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
